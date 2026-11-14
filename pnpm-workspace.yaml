@@ -1,0 +1,4 @@
+allowBuilds:
+  "@tensorflow/tfjs-node": true
+  core-js: true
+  esbuild: true
