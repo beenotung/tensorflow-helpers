@@ -3,7 +3,7 @@ import * as tf from '@tensorflow/tfjs'
 import sharp, { Sharp } from 'sharp'
 import { existsSync, mkdirSync } from 'fs'
 import { mkdir, readFile, writeFile } from 'fs/promises'
-import { basename, join } from 'path'
+import { basename, join, resolve } from 'path'
 import {
   CropAndResizeAspectRatio,
   cropAndResizeImageSharp,
@@ -34,6 +34,15 @@ import {
 export { ImageModelSpec, PreTrainedImageModels } from './image-model'
 
 export type Model = tf.GraphModel | tf.LayersModel
+
+/**
+ * @description build a file url with posix separators.
+ * tfjs splits the url at the last '/' to resolve the weight shards,
+ * so a windows path with '\' would break the model dir prefix.
+ */
+export function toFileUrl(file: string): string {
+  return 'file://' + file.replace(/\\/g, '/')
+}
 
 export async function saveModel(options: {
   model: Model
@@ -107,9 +116,10 @@ export async function loadGraphModel(options: {
   if (changed) {
     await writeFile(join(dir, 'model.json'), JSON.stringify(modelArtifact))
   }
-  let model = await tf.loadGraphModel('file://' + join(dir, 'model.json'), {
-    fetchFunc: fetchForFile,
-  })
+  let model = await tf.loadGraphModel(
+    toFileUrl(join(resolve(dir), 'model.json')),
+    { fetchFunc: fetchForFile },
+  )
   return attachClassNames(model, classNames)
 }
 
@@ -125,9 +135,10 @@ export async function loadLayersModel(options: {
   if (changed) {
     await writeFile(join(dir, 'model.json'), JSON.stringify(modelArtifact))
   }
-  let model = await tf.loadLayersModel('file://' + join(dir, 'model.json'), {
-    fetchFunc: fetchForFile,
-  })
+  let model = await tf.loadLayersModel(
+    toFileUrl(join(resolve(dir), 'model.json')),
+    { fetchFunc: fetchForFile },
+  )
   if (classNames) {
     let classCount = getClassCount(model.outputShape)
     if (classCount != classNames.length) {
