@@ -46,14 +46,14 @@
     "tsc": "tsc -p ."
   },
   "dependencies": {
-    "@beenotung/tslib": "^24.6.2",
+    "@beenotung/tslib": "^24.27.0",
     "@tensorflow/tfjs": "^4.22.0",
-    "sharp": "^0.34.2"
+    "sharp": "^0.35.5"
   },
   "peerDependencies": {
     "@tensorflow/tfjs": "^4.22.0",
     "@tensorflow/tfjs-core": "^4.22.0",
-    "sharp": "^0.34.2"
+    "sharp": "^0.35.5"
   },
   "peerDependenciesMeta": {
     "@tensorflow/tfjs": {
@@ -68,12 +68,11 @@
   },
   "devDependencies": {
     "@tensorflow/tfjs-core": "^4.22.0",
-    "@types/node": "^22.14.0",
-    "esbuild": "^0.24.2",
+    "@types/node": "^24.19.2",
+    "esbuild": "^0.28.2",
     "mk-package": "^1.0.2",
-    "prettier": "^3.6.2",
-    "rimraf": "^6.0.1",
-    "sharp": "^0.34.2",
+    "prettier": "^3.10.1",
+    "rimraf": "^6.1.4",
     "ts-node": "^10.9.2",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.8.3"
