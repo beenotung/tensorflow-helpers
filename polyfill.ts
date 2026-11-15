@@ -49,38 +49,37 @@ export function installTensorflowAddon() {
     }
   }
 
-  let filename = 'tensorflow.dll'
-  let v8_dir = path.join(pkg_dir, 'lib', 'napi-v8')
-
-  let src_candidates = [
-    path.join(pkg_dir, 'deps', 'lib', filename),
-    path.join(pkg_dir, 'lib', 'napi-v10', filename),
-    path.join(pkg_dir, 'lib', 'napi-v9', filename),
-  ]
-
-  // check if running on windows
-  if (
-    !fs.existsSync(v8_dir) ||
-    !fs.existsSync(path.join(v8_dir, 'tfjs_binding.node'))
-  ) {
+  let dirs = [path.join(pkg_dir, 'deps', 'lib')]
+  try {
+    let names: string[] = fs.readdirSync(path.join(pkg_dir, 'lib'))
+    for (let name of names) {
+      if (/^napi-v\d+$/.test(name)) {
+        dirs.push(path.join(pkg_dir, 'lib', name))
+      }
+    }
+  } catch (error) {
+    // no lib directory found
     return
   }
 
-  // check if the .dll file already exists
-  let dest = path.join(v8_dir, filename)
-  if (fs.existsSync(dest)) {
+  // find an existing tensorflow.dll file
+  let src_dir = dirs.find(dir =>
+    fs.existsSync(path.join(dir, 'tensorflow.dll')),
+  )
+  if (!src_dir) {
+    // no tensorflow.dll file found, probably not a windows system
     return
   }
+  let src_file = path.join(src_dir, 'tensorflow.dll')
 
-  // resolve the .dll file
-  for (let src of src_candidates) {
-    if (fs.existsSync(src)) {
-      fs.copyFileSync(src, dest)
-      return
+  // find dirs having tfjs_binding.node but missing tensorflow.dll
+  for (let dir of dirs) {
+    let node_file = path.join(dir, 'tfjs_binding.node')
+    let dll_file = path.join(dir, 'tensorflow.dll')
+    if (fs.existsSync(node_file) && !fs.existsSync(dll_file)) {
+      fs.copyFileSync(src_file, dll_file)
     }
   }
-
-  console.warn('[installTensorflowAddon] Could not find tensorflow.dll file')
 }
 
 // only run in node.js
