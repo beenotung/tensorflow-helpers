@@ -17,3 +17,5 @@ bundle.js
 *.bundle.js
 data.json
 *-data.json
+notepad.md
+journal.md
