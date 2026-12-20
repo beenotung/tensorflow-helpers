@@ -65,10 +65,7 @@ export async function loadImageClassifierModel(options: {
     )
   }
 
-  let compiled = false
-
   function compile() {
-    compiled = true
     classifierModel.compile({
       optimizer: 'adam',
       loss: tf.losses.softmaxCrossEntropy,
@@ -190,7 +187,7 @@ export async function loadImageClassifierModel(options: {
         | {}
       ),
   ): Promise<tf.History> {
-    if (!compiled) {
+    if (!classifierModel.optimizer) {
       compile()
     }
     let next = async (
