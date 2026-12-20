@@ -241,7 +241,7 @@ export async function loadImageClassifierModel(options: {
   }
 
   return {
-    baseModel,
+    baseModel: baseModel as ImageModel,
     classifierModel,
     classNames,
     classifyImageFile,
