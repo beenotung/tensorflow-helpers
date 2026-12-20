@@ -96,3 +96,41 @@ export type ImageEmbeddingOptions = {
   /** default: false */
   squeeze?: boolean
 }
+
+type Optimizer = {
+  getConfig(): { [key: string]: any }
+}
+
+export function getOptimizerLearningRate(
+  model_or_optimizer: { optimizer: Optimizer } | Optimizer | null | undefined,
+): number | null {
+  if (!model_or_optimizer) {
+    return null
+  }
+  let optimizer: Optimizer
+  if ('optimizer' in model_or_optimizer) {
+    optimizer = model_or_optimizer.optimizer
+  } else {
+    optimizer = model_or_optimizer
+  }
+  if (!optimizer) {
+    return null
+  }
+  return optimizer?.getConfig?.()?.learningRate || null
+}
+
+export type LearningRateConfig = {
+  min: number
+  suggested: number
+  max: number
+}
+
+export let learningRateConfigs = {
+  sgd: { min: 0.01, suggested: 0.03, max: 0.1 },
+  momentum: { min: 0.001, suggested: 0.01, max: 0.1 },
+  rmsprop: { min: 0.0001, suggested: 0.001, max: 0.01 },
+  adam: { min: 0.0001, suggested: 0.001, max: 0.01 },
+  adadelta: { min: 0.1, suggested: 1.0, max: 1.0 },
+  adamax: { min: 0.0005, suggested: 0.002, max: 0.01 },
+  adagrad: { min: 0.001, suggested: 0.01, max: 0.1 },
+} satisfies Record<string, LearningRateConfig>
